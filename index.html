@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OILS — Open Innovation in Life Sciences</title>
+<meta name="description" content="OILS is a Zurich-based, early-career-researcher-led association connecting scientists, innovators, industry and society through conferences, open-science hackathons, public discussions and workshops.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   TOKENS — technical "field notebook" layout, OILS blue
+   ========================================================= */
+:root{
+  --bg:#FFFFFF; --bg-2:#F2F5FB;
+  --ink:#0B1A3D;            /* text */
+  --blue:#0037A0;           /* OILS logo blue: lines, squares, boxes */
+  --sky:#5CBEFA;            /* OILS logo light blue: highlights */
+  --muted:#4B5A78;
+  --grid:rgba(0,55,160,.07);
+  --hair:rgba(11,26,61,.55);
+  --f-sans:"Inter Tight","Helvetica Neue",Arial,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+html.night{ --bg:#06123A; --bg-2:#0B1F5C; --ink:#EEF4FF; --blue:#5CBEFA; --sky:#9FD8FF; --muted:#A9BEE6; --grid:rgba(92,190,250,.09); --hair:rgba(238,244,255,.55); }
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--f-sans);-webkit-font-smoothing:antialiased;transition:background .5s,color .5s;overflow-x:clip}
+/* the faint grid with + marks that runs under everything */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+   linear-gradient(var(--grid) 1px,transparent 1px) 0 0/25% 100%,
+   linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/25% 100%}
+a{color:inherit}
+img,svg,canvas{display:block;max-width:100%}
+h1,h2,h3,p,ul,figure{margin:0}
+ul{padding:0;list-style:none}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:-999px;top:8px;background:var(--blue);color:#fff;padding:8px 12px;z-index:99}
+.skip:focus{left:8px}
+main,header,footer{position:relative;z-index:1}
+.mono{font:400 10.5px/1.35 var(--f-mono);letter-spacing:.04em;text-transform:uppercase}
+.mono-m{font:400 12px/1.45 var(--f-mono);letter-spacing:.03em;text-transform:uppercase}
+.sq{display:inline-block;width:14px;height:14px;border:1.2px solid var(--ink);position:relative;background:var(--bg)}
+.sq::after{content:"";position:absolute;inset:3px;background:var(--ink)}
+.plus{position:absolute;width:11px;height:11px;pointer-events:none;opacity:.35}
+.plus::before,.plus::after{content:"";position:absolute;background:var(--ink)}
+.plus::before{left:5px;top:0;width:1px;height:11px}.plus::after{top:5px;left:0;height:1px;width:11px}
+.pill{display:inline-flex;align-items:center;min-height:22px;padding:0 9px;border:1.2px solid var(--ink);border-radius:999px;text-decoration:none;font:500 10px/1 var(--f-mono);letter-spacing:.05em;text-transform:uppercase;transition:background .2s,color .2s;background:var(--bg)}
+.pill:hover{background:var(--blue);border-color:var(--blue);color:#fff}
+.ph{background:var(--sky);color:#06123A;padding:1px 4px}
+.ai-note{font:400 9.5px/1.3 var(--f-mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+
+/* windows: small boxes with a title bar and an ×, draggable on desktop */
+.win{border:1.2px solid var(--ink);background:var(--bg);position:relative;transition:background .5s}
+.win .bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 6px;border-bottom:1.2px solid var(--ink);cursor:grab;user-select:none;touch-action:none}
+.win .bar:active{cursor:grabbing}
+.win .bar .t{font:500 10.5px var(--f-mono);letter-spacing:.05em;text-transform:uppercase}
+.win .bar .t.inv{background:var(--ink);color:var(--bg);padding:1px 5px}
+.win .x{width:16px;height:16px;border:1px solid var(--ink);background:none;font:400 11px/1 var(--f-mono);cursor:pointer;display:grid;place-items:center;padding:0}
+.win .body{padding:10px 12px}
+.win.min .body{display:none}
+.win.lifted{z-index:20;box-shadow:6px 6px 0 var(--blue)}
+
+/* outlined phrase inside huge text */
+.boxed{position:relative;display:inline-block;padding:0 .12em;line-height:.9}
+.boxed::before{content:"";position:absolute;inset:.04em -.02em -.08em;border:1.5px solid var(--blue);border-radius:.12em;clip-path:inset(0 100% 0 0);transition:clip-path 1s var(--ease) .2s}
+.in .boxed::before,.boxed.in::before{clip-path:inset(0 0 0 0)}
+.boxed.blue{color:var(--blue)}
+/* little objects set into the lines */
+.obj{display:inline-block;height:.95em;width:auto;vertical-align:-.12em;margin:0 .06em;transition:transform .5s var(--ease)}
+.obj:hover{transform:rotate(-8deg) scale(1.12)}
+.obj.svg{height:.8em;vertical-align:-.02em;color:var(--blue)}
+
+/* =========================================================
+   HEADER
+   ========================================================= */
+.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;padding:16px 18px 0;position:relative;z-index:5}
+.brand img{height:30px;width:auto}
+html.night .brand .day,html:not(.night) .brand .night{display:none}
+.lab-btn{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;cursor:pointer;padding:0}
+.lab-btn span{border:1.2px solid var(--ink);padding:2px 6px;font:500 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;background:var(--bg)}
+.lab-btn:hover span{background:var(--blue);color:#fff;border-color:var(--blue)}
+.lab-btn svg{width:34px;height:20px;color:var(--ink);transition:transform .8s var(--ease)}
+.lab-btn:hover svg{transform:rotate(180deg)}
+.clock{justify-self:end;text-align:right}
+.clock .mono{color:var(--muted)}
+.nav{position:absolute;right:18px;top:62px;display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.nav a{font:500 11px var(--f-mono);letter-spacing:.05em;text-transform:uppercase;text-decoration:none;padding:2px 0}
+.nav a::before{content:"→ ";opacity:0;transition:opacity .2s}
+.nav a:hover{color:var(--blue)}.nav a:hover::before{opacity:1}
+
+/* =========================================================
+   HERO — floating island with annotation call-outs
+   ========================================================= */
+.hero{position:relative;width:100%;max-width:1480px;margin:0 auto;aspect-ratio:1200/760}
+.hero .abs{position:absolute}
+.hero .h1{left:1.5%;top:2%;font:400 clamp(40px,6.4vw,94px)/.9 var(--f-sans);letter-spacing:-.03em;text-transform:uppercase}
+.hero h1 .b{color:var(--blue)}
+.lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.lines path{fill:none;stroke:var(--ink);stroke-width:1;vector-effect:non-scaling-stroke;stroke-dasharray:var(--len);stroke-dashoffset:var(--len);transition:stroke-dashoffset 1.4s var(--ease)}
+.drawn .lines path{stroke-dashoffset:0}
+.hero .sq{transform:translate(-50%,-50%);z-index:3}
+.hero .sq{opacity:0;transition:opacity .4s .9s}.drawn .sq{opacity:1}
+.island{left:31.5%;top:20%;width:37%;z-index:1;transition:transform .9s var(--ease)}
+.island img{width:100%}
+@keyframes float{50%{transform:translateY(-14px) rotate(-1deg)}}
+.island .probe{position:absolute;left:12%;top:38%;width:15%;aspect-ratio:1;border:1px solid rgba(255,255,255,.7);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);background:rgba(255,255,255,.12);animation:probe 9s ease-in-out infinite}
+@keyframes probe{0%,100%{left:12%;top:38%}33%{left:52%;top:24%}66%{left:40%;top:52%}}
+.note{width:15%}
+.card{left:79%;top:24%;width:13%;min-width:150px}
+.card .head{display:flex;justify-content:space-between;align-items:center;background:var(--bg-2);padding:4px 6px;margin:-10px -12px 8px}
+.card .head b{font:500 14px var(--f-sans);letter-spacing:.01em;text-transform:uppercase;color:var(--blue)}
+.threads{left:1.5%;top:71%;width:19%}
+.threads h2{font:500 10.5px var(--f-mono);letter-spacing:.04em;margin-bottom:8px}
+.threads .grid{display:grid;grid-template-columns:44px 1fr;gap:10px}
+.pix{width:44px;height:100%;min-height:110px;background-color:var(--bg-2);border:1px solid var(--hair)}
+.threads li{border-bottom:1px solid var(--hair);padding:3px 0 4px}
+.threads li a{text-decoration:none;display:block}
+.threads li a:hover{color:var(--blue)}
+.threads li .s{color:var(--muted);letter-spacing:-.05em}
+.about{left:83%;top:70%;width:15.5%;min-width:190px}
+.about .pills{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
+
+/* =========================================================
+   STATEMENTS — huge text with objects set into the lines
+   ========================================================= */
+.sec{position:relative;max-width:1480px;margin:0 auto;padding:110px 18px 40px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:40px;align-items:start}
+.big{font:400 clamp(36px,4.6vw,68px)/1.02 var(--f-sans);letter-spacing:-.03em}
+.big p+p{margin-top:.7em}
+.big .w{display:inline-block;opacity:0;transform:translateY(.25em);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.in .big .w,.big.in .w{opacity:1;transform:none}
+.instrument{position:relative;min-height:520px}
+.dial{position:absolute;left:-30%;top:40px;width:120%;color:var(--ink);opacity:.9}
+.dial .rot{transform-origin:200px 200px;animation:spin 60s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.instrument .dish{position:absolute;left:8%;top:150px;width:58%;animation:float 8s ease-in-out infinite}
+.instrument .w1{position:absolute;left:12%;top:0;width:62%}
+.checker{height:16px;background:repeating-conic-gradient(var(--ink) 0 25%,transparent 0 50%) 0 0/16px 16px;flex:1}
+.instrument .w2{position:absolute;right:-4%;top:330px;width:58%}
+.instrument .w2 img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.instrument .globe{position:absolute;left:4%;top:440px;width:90px;color:var(--ink)}
+.essentially{max-width:330px;margin:34px 0 0 auto}
+.essentially .bar .t{font-size:13px;text-transform:uppercase}
+.tag-row{display:flex;justify-content:flex-end;margin:30px 0 -18px;gap:0}
+.tag-row span{border:1.2px solid var(--ink);border-radius:999px;display:flex;align-items:center;gap:6px;padding:3px 4px 3px 8px}
+.tag-row .checker{width:54px;flex:none;height:18px;border-radius:999px;background-size:9px 9px}
+
+/* lab strip */
+.lab{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:center;margin-top:60px}
+.lab .win{margin-left:-18px;max-width:330px}
+.ticker{overflow:hidden;white-space:nowrap;border-bottom:1.2px solid var(--ink)}
+.ticker span{display:inline-block;padding:3px 0;font:500 11px var(--f-mono);letter-spacing:.06em;animation:tick 14s linear infinite}
+@keyframes tick{to{transform:translateX(-50%)}}
+.lab .inner{display:grid;grid-template-columns:44% 1fr;gap:0;align-items:center}
+.lab canvas{width:100%;height:120px;background:var(--ink)}
+.lab .fuzz{width:100%;max-width:130px;margin:auto;animation:breathe 5s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.07) rotate(8deg)}}
+.lab .mid{font:400 clamp(22px,2vw,30px)/1.05 var(--f-sans);letter-spacing:-.02em}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px;margin-top:70px}
+.facts .mono-m{color:var(--ink)}
+.facts .loc::before{content:"◎ ";color:var(--blue)}
+
+/* future */
+.future .rock{position:relative}
+.future .rock .phd{margin:0 auto}
+.future .next{position:relative;margin:-50px 0 0 14%;width:250px;z-index:2}
+.future .next .row1{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.future .next .row1 i{display:inline-block;width:34px;height:12px;background:repeating-linear-gradient(110deg,var(--ink) 0 6px,transparent 6px 10px)}
+.future .big2{margin-top:120px}
+
+/* programme index */
+.index-head{display:flex;justify-content:space-between;align-items:end;gap:20px;border-bottom:1.2px solid var(--ink);padding-bottom:8px;margin-bottom:24px}
+.index-head h2{font:400 clamp(36px,4.6vw,68px)/1 var(--f-sans);letter-spacing:-.03em;text-transform:uppercase}
+.progs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.progs .win .body{min-height:210px;display:flex;flex-direction:column;gap:10px}
+.progs h3{font:400 24px/1.05 var(--f-sans);letter-spacing:-.02em}
+.progs p{font-size:14px;color:var(--muted)}
+.progs .pill{align-self:flex-start;margin-top:auto}
+.progs .win:nth-child(2) .bar{background:var(--blue)}
+.progs .win:nth-child(2) .bar .t{color:#fff}
+
+/* team as a mono table */
+.team{width:100%;border-collapse:collapse;margin-top:10px}
+.team td{border-bottom:1px solid var(--hair);padding:9px 8px 9px 0;vertical-align:baseline}
+.team td:first-child{font:400 clamp(20px,2vw,28px)/1.1 var(--f-sans);letter-spacing:-.02em;width:34%}
+.team td.mono-m{color:var(--muted)}
+.team tr{transition:background .2s}
+.team tr:hover{background:var(--bg-2)}
+
+/* final */
+.final{text-align:left}
+.final h2{font:400 clamp(56px,11vw,170px)/.86 var(--f-sans);letter-spacing:-.05em;text-transform:uppercase}
+.final h2 .b{color:var(--blue)}
+.final .row{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:40px;margin-top:40px;align-items:start}
+.doors{display:flex;flex-wrap:wrap;gap:8px}
+.doors .pill{font-size:12px;min-height:34px;padding:0 14px}
+.news form{display:flex;gap:6px}
+.news input{flex:1;min-height:34px;border:1.2px solid var(--ink);background:transparent;padding:0 10px;font:400 12px var(--f-mono)}
+.news button{border:1.2px solid var(--ink);background:var(--ink);color:var(--bg);font:500 11px var(--f-mono);letter-spacing:.05em;text-transform:uppercase;padding:0 12px;cursor:pointer}
+.news .msg{min-height:1.4em;margin-top:8px;color:var(--blue)}
+footer{max-width:1480px;margin:0 auto;padding:60px 18px 26px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:end;border-top:1.2px solid var(--ink)}
+footer img{height:48px;width:auto}
+
+/* placeholders: every image and icon slot, ready to be filled later */
+.phd{position:relative;border:1.5px dashed var(--blue);background:repeating-linear-gradient(135deg,transparent 0 9px,var(--grid) 9px 10px);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;color:var(--blue);font:500 10px/1.35 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;padding:10px}
+.phd small{display:block;color:var(--muted);font-size:9px;margin-top:4px}
+.obj.phi{display:inline-block;width:1.15em;height:.78em;border:1.5px dashed var(--blue);border-radius:.14em;vertical-align:-.04em;margin:0 .08em;position:relative;background:repeating-linear-gradient(135deg,transparent 0 .1em,var(--grid) .1em .13em)}
+.obj.phi::after{content:"img";position:absolute;inset:0;display:grid;place-items:center;font:500 9px var(--f-mono);letter-spacing:.06em;color:var(--blue)}
+.obj.phi:hover{transform:none}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(18px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.rv.in{opacity:1;transform:none}
+
+/* =========================================================
+   RESPONSIVE — on small screens the call-outs become a stack
+   ========================================================= */
+@media (max-width:1050px){
+  .progs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:860px){
+  body::before{background-size:50% 100%,50% 100%}
+  .top{grid-template-columns:1fr auto}
+  .lab-btn{grid-column:2;grid-row:1}
+  .clock{display:none}
+  .nav{position:static;grid-column:1/-1;flex-direction:row;flex-wrap:wrap;gap:4px 14px;margin-top:14px;align-items:flex-start}
+  .hero{aspect-ratio:auto;display:flex;flex-direction:column;gap:22px;padding:24px 16px 40px}
+  .hero .abs{position:relative;left:auto!important;top:auto!important;width:auto!important}
+  .lines,.hero .sq,.hero .plus{display:none}
+  .hero .h1{font-size:clamp(44px,13vw,72px)}
+  .island{margin:0 -6%;order:1}
+  .about .pills{position:static!important;margin-top:8px!important;padding:0 12px 12px!important}
+  .note{order:2}.card{order:3;max-width:260px}.about{order:4}.threads{order:5}
+  .split{grid-template-columns:1fr}
+  .instrument{min-height:420px;order:2}
+  .dial{left:-10%;width:100%}
+  .lab{grid-template-columns:1fr}
+  .lab .win{margin-left:0}
+  .future .rock img{width:90%;margin:0 auto}
+  .future .next{margin:-30px 0 0 0}
+  .future .big2{margin-top:60px}
+  .final .row{grid-template-columns:1fr}
+  .team td:first-child{width:auto}
+  .team td:nth-child(3){display:none}
+}
+@media (max-width:520px){
+  .progs,.facts{grid-template-columns:1fr}
+  .sec{padding:80px 16px 30px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .rv,.big .w{opacity:1!important;transform:none!important}
+  .lines path{stroke-dashoffset:0}.hero .sq{opacity:1}
+  .boxed::before{clip-path:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <a class="brand" href="#main" aria-label="OILS — Open Innovation in Life Sciences, home">
+    <img class="day" src="assets/oils-logo.svg" alt="" width="79" height="30">
+    <img class="night" src="assets/oils-logo-white.svg" alt="" width="79" height="30">
+  </a>
+  <button class="lab-btn" id="lab-btn" aria-pressed="false" title="Switch the lab lights">
+    <span id="lab-label">Night lab</span>
+    <svg viewBox="0 0 34 20" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true"><ellipse cx="17" cy="10" rx="16" ry="9"/><ellipse cx="17" cy="10" rx="8" ry="9"/><ellipse cx="17" cy="10" rx="2.5" ry="9"/><path d="M1 10h32M4 5h26M4 15h26"/></svg>
+  </button>
+  <div class="clock"><div class="mono">Local time</div><div class="mono-m" id="clock">ZUR --:--</div></div>
+  <nav class="nav" aria-label="Main">
+    <a href="#about">About</a><a href="#programmes">Programmes</a><a href="#next">Events</a><a href="#lab">Projects</a><a href="#team">Community</a><a href="#join">Join</a>
+  </nav>
+</header>
+
+<main id="main">
+<h1 class="sr-only">OILS — Open Innovation in Life Sciences, Zurich</h1>
+
+<!-- ============ STATEMENT ============ -->
+<section class="sec split" aria-labelledby="st1" style="padding-top:70px">
+  <div class="instrument" aria-hidden="true">
+    
+    <div class="win w1" data-drag>
+      <div class="bar" style="gap:6px"><span class="checker"></span><span class="t">✺</span></div>
+      <div class="body"><p class="mono">Designing connections between disciplines</p><p class="mono" style="margin-top:6px">— a living <span class="pill" style="min-height:16px;padding:0 5px;font-size:9px">open</span> ecosystem.</p></div>
+    </div>
+    <div class="phd dish" style="aspect-ratio:700/576;animation:none">Placeholder — object<small>e.g. petri dish</small></div>
+    <div class="win w2" data-drag>
+      <div class="bar"><span class="t">Field record</span><button class="x" aria-label="Minimise">×</button></div>
+      <div class="phd" style="aspect-ratio:4/3;border:0">Placeholder — event photo</div>
+    </div>
+    
+  </div>
+  <div>
+    <div class="big rv" id="st1">
+      <p>We build <span class="obj phi" aria-hidden="true"></span> spaces where <span class="boxed">scientists and society</span> connect.<span class="obj phi" aria-hidden="true"></span></p>
+      <p>From hackathon prototypes to public debates, our work <span class="obj phi" aria-hidden="true"></span> lives at the intersection of <span class="obj phi" aria-hidden="true"></span> biology and openness.</p>
+    </div>
+    <div class="tag-row"><span aria-hidden="true"><i class="checker"></i></span></div>
+    <div class="win essentially rv" data-drag>
+      <div class="bar"><span class="t">Essentially ✤</span><button class="x" aria-label="Minimise">×</button></div>
+      <div class="body"><p class="mono">Our passion is to help researchers, industry and citizens work on shared questions — and to publish what they build, so anyone can continue it.</p><p class="mono" style="margin-top:10px">That is the meaning of “open science, by people”: each of us can shape how science is done.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ THE FUTURE ============ -->
+<section class="sec split future" id="next" aria-labelledby="fut">
+  <div>
+    <div class="rock"><div class="phd" style="aspect-ratio:1/1;max-width:440px">Placeholder — object<small>floating stone or photo</small></div></div>
+    <div class="win next rv" data-drag>
+      <div class="body">
+        <div class="row1"><i aria-hidden="true"></i><span class="mono">/02 · Next up</span></div>
+        <p class="mono-m">Public discussion<br>[Title to be confirmed]</p>
+        <p class="mono" style="margin-top:8px">[Date] · [Venue], Zurich <span class="ph">Placeholder</span></p>
+        <a class="pill" href="#join" style="margin-top:12px">Register →</a>
+      </div>
+    </div>
+  </div>
+  <div class="big rv" id="fut">
+    <p>The future <span class="obj phi" aria-hidden="true"></span> of science isn’t something we simply let happen — it’s something we <span class="obj phi" aria-hidden="true"></span> <span class="boxed blue">grow together.</span></p>
+    <p class="big2">And to us, open science <span class="obj phi" aria-hidden="true"></span> is only as powerful as the people it reaches.</p>
+  </div>
+</section>
+
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <svg class="lines" viewBox="0 0 1200 760" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M600 172 L668 110 L820 110"/>
+    <path d="M200 236 L332 236 L372 286 L420 286"/>
+    <path d="M1062 270 L1062 284 L1012 334 L780 334"/>
+    <path d="M622 588 L680 588 L726 640 L800 640"/>
+  </svg>
+  <span class="sq abs" style="left:50%;top:22.6%"></span>
+  <span class="sq abs" style="left:35%;top:37.6%"></span>
+  <span class="sq abs" style="left:65%;top:43.9%"></span>
+  <span class="sq abs" style="left:51.8%;top:77.4%"></span>
+  <i class="plus" style="left:24.5%;top:60%"></i><i class="plus" style="left:74.5%;top:60%"></i><i class="plus" style="left:74.5%;top:29%"></i><i class="plus" style="left:49.5%;top:96%"></i>
+
+  <h2 class="abs rv h1" id="hero-title">Open science,<br><span class="b">by people.</span></h2>
+
+  <figure class="island abs" id="island"><div class="phd" style="aspect-ratio:923/844">Placeholder — hero object<small>floating island, 3D object or photo</small></div></figure>
+
+  <p class="note mono abs rv" style="left:57%;top:9%">Where disciplines branch<br>into a landscape of<br>shared questions</p>
+  <p class="note mono abs rv" style="left:16.5%;top:28%">From shared questions,<br>open solutions grow</p>
+  <p class="note mono abs rv" style="left:60.6%;top:79%;width:9%">Foundation:<br>early-career<br>researchers</p>
+
+  <div class="win card abs rv" data-drag>
+    <div class="body">
+      <div class="head"><b>OILS</b><span class="mono">/26</span></div>
+      <p class="mono">O (Open)<br>+ I (Innovation)<br>+ LS (Life Sciences)</p>
+      <p class="mono" style="margin-top:10px">→ Open innovation<br>in life sciences</p>
+    </div>
+  </div>
+
+  <div class="threads abs rv">
+    <h2>[ Core threads of our work ]</h2>
+    <div class="grid">
+      <div class="pix phd" aria-hidden="true" style="padding:2px;font-size:8px">img</div>
+      <ul class="mono">
+        <li><a href="#programmes">01.(Conference) <span class="s">/////////////</span><br>Annual gathering</a></li>
+        <li><a href="#programmes">02 <span class="s">///////////////////</span><br>OpSciHack</a></li>
+        <li><a href="#programmes">03 <span class="s">/////////////////</span><br>Public discussions</a></li>
+        <li><a href="#programmes">04 <span class="s">//////////////////</span><br>Workshops &amp; courses</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="win about abs rv" id="about" data-drag>
+    <div class="bar"><span class="t inv">Not a company — a community</span><button class="x" aria-label="Minimise">×</button></div>
+    <div class="body">
+      <p class="mono">We are early-career researchers in Zurich. We run conferences, open-science hackathons, public discussions and workshops — and publish what comes out of them, openly.</p>
+    </div>
+    <div class="pills" style="position:absolute;top:100%;margin-top:8px;display:flex;gap:4px"><a class="pill" href="#join">Newsletter</a><a class="pill" href="https://zenodo.org/communities/opscihack_oils">Zenodo</a><a class="pill" href="#join">Join</a></div>
+  </div>
+</section>
+
+<!-- ============ OPEN LAB ============ -->
+<section class="sec" id="lab" aria-labelledby="lab-title" style="padding-top:20px">
+  <div class="lab">
+    <div class="win rv" data-drag>
+      <div class="ticker" aria-hidden="true"><span>— OPEN LAB — OPEN LAB — OPEN LAB — OPEN LAB — OPEN LAB — OPEN LAB — OPEN LAB — OPEN LAB — OPEN LAB — OPEN LAB — OPEN LAB — OPEN LAB&nbsp;</span></div>
+      <div class="phd" style="height:130px;border:0">Placeholder — lab visual<small>animation, object or photo</small></div>
+    </div>
+    <p class="mid rv" id="lab-title">Building foundations for science that belongs to everyone. <span class="obj phi" aria-hidden="true"></span></p>
+    <span></span>
+  </div>
+  <div class="facts">
+    <p class="mono-m rv">Every OpSciHack team can publish an Open Project Record with a permanent DOI on Zenodo.</p>
+    <p class="mono-m rv">Our 2026 hackathon theme: less waste, more discovery. Challenges came from Socorex, CRS and Citizen Science Zurich.</p>
+    <span></span>
+    <div class="rv"><p class="mono-m loc">Currently in Zurich</p><p class="mono-m" style="margin-top:10px">Life Science Zurich<br>↳ Winterthurerstrasse 190 — run by volunteers doing PhDs, postdocs and day jobs.</p></div>
+  </div>
+</section>
+
+<!-- ============ PROGRAMMES ============ -->
+<section class="sec" id="programmes" aria-labelledby="pg">
+  <div class="index-head"><h2 id="pg">Programmes</h2><span class="mono">Index · 05 entries · drag the windows</span></div>
+  <div class="progs" id="progs"></div>
+</section>
+
+<!-- ============ TEAM ============ -->
+<section class="sec" id="team" aria-labelledby="tm" style="padding-top:60px">
+  <div class="index-head"><h2 id="tm">People</h2><span class="mono">Team 2026 · from the current OILS site</span></div>
+  <table class="team" id="team-table"><caption class="sr-only">OILS team</caption></table>
+  <p class="mono" style="margin-top:12px;color:var(--muted)">Advisory board: Silvie Cuperus · Wen Hwa Lee · Amanda Cobos · Heidi Seibold</p>
+</section>
+
+<!-- ============ FINAL ============ -->
+<section class="sec final" id="join" aria-labelledby="fn">
+  <h2 id="fn">Your node<br><span class="b">is missing.</span></h2>
+  <div class="row">
+    <div class="doors">
+      <a class="pill" href="#join">Join the community</a><a class="pill" href="#lab">Bring a challenge</a><a class="pill" href="#join">Become a partner</a><a class="pill" href="#join">Support OILS</a>
+    </div>
+    <div class="win news" data-drag>
+      <div class="bar"><span class="t inv">Newsletter</span><button class="x" aria-label="Minimise">×</button></div>
+      <div class="body">
+        <p class="mono" style="margin-bottom:10px">One email a month. Events, open calls and stories. No noise.</p>
+        <form id="news" novalidate><label for="email" class="sr-only">Email</label><input id="email" type="email" autocomplete="email" placeholder="you@institution.ch" required><button type="submit">Subscribe</button></form>
+        <p class="mono msg" id="msg" role="status"></p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div><img class="day-f" src="assets/oils-logo.svg" alt="OILS" width="126" height="48"></div>
+  <p class="mono">Life Science Zurich · Winterthurerstrasse 190 · CH-8057 Zürich · open@lifescience.uzh.ch</p>
+  <p class="mono">© <span id="year"></span> Open Innovation in Life Sciences · Prototype<br><span class="ai-note">Graphics: placeholders</span></p>
+</footer>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- live Zurich clock ---------- */
+(() => { const el = $("#clock"); const f = () => { const t = new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Zurich",hour:"2-digit",minute:"2-digit",hour12:true}).format(new Date()).toUpperCase().replace(":"," ");
+  el.textContent = "ZUR " + t; }; f(); setInterval(f, 15000); })();
+
+/* ---------- night lab toggle (like "change reality") ---------- */
+(() => { const b = $("#lab-btn"), l = $("#lab-label"), root = document.documentElement;
+  b.onclick = () => { const on = root.classList.toggle("night"); b.setAttribute("aria-pressed", String(on)); l.textContent = on ? "Day lab" : "Night lab";
+    $$("footer img").forEach(i => i.src = on ? "assets/oils-logo-white.svg" : "assets/oils-logo.svg"); drawPix(); }; })();
+
+/* ---------- call-out lines draw in; island leans toward the cursor ---------- */
+(() => {
+  $$(".lines path").forEach(p => p.style.setProperty("--len", Math.ceil(p.getTotalLength()) + "px"));
+  const hero = $(".hero"), isl = $("#island");
+  new IntersectionObserver(([e], o) => { if (e.isIntersecting){ setTimeout(() => hero.classList.add("drawn"), 200); o.disconnect(); } }, {threshold:.25}).observe(hero);
+  if (!REDUCED) hero.addEventListener("pointermove", e => { const r = hero.getBoundingClientRect(), x = (e.clientX - r.left)/r.width - .5, y = (e.clientY - r.top)/r.height - .5;
+    isl.style.transform = `translate(${x*-18}px,${y*-12}px) rotate(${x*3}deg)`; });
+})();
+
+/* ---------- pixel block next to "core threads" (slowly reshuffles) ---------- */
+function drawPix(){
+  if (!$("#pix")) return;
+  const c = $("#pix"), g = c.getContext("2d"), w = c.width = 44, h = c.height = c.clientHeight || 120, s = 5.5;
+  const ink = getComputedStyle(document.documentElement).getPropertyValue("--blue").trim();
+  g.clearRect(0,0,w,h);
+  for (let y = 0; y < h; y += s) for (let x = 0; x < w; x += s) if (Math.random() < .42){ g.fillStyle = Math.random() < .2 ? "#5CBEFA" : ink; g.fillRect(x, y, s-1, s-1); }
+}
+drawPix(); if (!REDUCED) setInterval(drawPix, 2400);
+
+/* ---------- dial ticks ---------- */
+(() => { let s = ""; for (let i = 0; i < 120; i++){ const a = i/120*Math.PI*2, r1 = 196, r2 = i%10 ? 188 : 176, cx = 200, cy = 200;
+  s += `<line x1="${cx+Math.cos(a)*r1}" y1="${cy+Math.sin(a)*r1}" x2="${cx+Math.cos(a)*r2}" y2="${cy+Math.sin(a)*r2}"/>`;
+  if (!(i%10)) s += `<text x="${cx+Math.cos(a)*164}" y="${cy+Math.sin(a)*164}" font-size="9" font-family="IBM Plex Mono" fill="currentColor" stroke="none" text-anchor="middle" dominant-baseline="middle" transform="rotate(${i*3+90} ${cx+Math.cos(a)*164} ${cy+Math.sin(a)*164})">${i*3}</text>`; }
+  if ($("#ticks")) $("#ticks").innerHTML = s; })();
+
+/* ---------- ASCII-ish noise in the open-lab window ---------- */
+(() => { const c = $("#noise"); if (!c) return; const g = c.getContext("2d"); let t = 0, vis = false;
+  const draw = () => { const w = c.width = c.clientWidth, h = c.height = c.clientHeight; g.fillStyle = "#0B1A3D"; g.fillRect(0,0,w,h); g.font = "8px IBM Plex Mono, monospace";
+    const ch = "01░▒▓·:|/"; for (let y = 8; y < h; y += 9) for (let x = 0; x < w; x += 6){ const v = Math.sin(x*.05 + t) * Math.cos(y*.08 - t*.7); g.fillStyle = v > .3 ? "#5CBEFA" : v > -.2 ? "rgba(238,244,255,.75)" : "rgba(238,244,255,.25)"; g.fillText(ch[(Math.abs(v*40 + x + y + (t*10|0)))%ch.length|0], x, y); }
+    t += .08; };
+  new IntersectionObserver(([e]) => { vis = e.isIntersecting; }).observe(c);
+  draw(); if (!REDUCED) setInterval(() => { if (vis) draw(); }, 120); })();
+
+/* ---------- programmes + team ---------- */
+(() => {
+  const P = [["Conference","Annual · October","Our annual gathering on open innovation, research careers and the future of life science."],
+    ["OpSciHack","Hackathon · 2 days","Interdisciplinary teams prototype open solutions to real research challenges."],
+    ["Public discussions","Evenings","Open-science questions taken out of the lab and into public debate."],
+    ["Workshops","Training","Hands-on training in open tools, reproducible methods and career skills."],
+    ["ECR Community","Year-round","Mentorship, leadership experience and a peer network for future organisers."]];
+  $("#progs").innerHTML = P.map((p,i) => `<article class="win rv" data-drag><div class="bar"><span class="t">0${i+1} / ${p[1]}</span><button class="x" aria-label="Minimise ${p[0]}">×</button></div>
+    <div class="body"><h3>${p[0]}</h3><p>${p[2]}</p><a class="pill" href="#join">Explore →</a></div></article>`).join("");
+  const T = [["Marta Babicz","Programme Director","Experimental particle physics · UZH"],["Cheng Li","OpSciHack Lead","Hackathon & challenges"],["Hanna Yeliseyeva","Partnership Manager","Neuroscience"],
+    ["Abantika Ghosh","Marketing Lead","Science communication"],["Sudeesh Arputham","Operations Director","PhD researcher · Empa"],["Milton Villegas","Conference Lead","PhD researcher · Univ. of Concepción"],
+    ["Simran Asawa","Associate Director","PhD researcher · ETH Zurich"],["Abhinaya Swaminathan","Associate Director","PhD researcher · UZH"]];
+  $("#team-table").insertAdjacentHTML("beforeend", "<tbody>" + T.map((t,i) => `<tr><td>${t[0]}</td><td class="mono-m">${String(i+1).padStart(2,"0")} · ${t[1]}</td><td class="mono-m">${t[2]}</td></tr>`).join("") + "</tbody>");
+})();
+
+/* ---------- windows: drag by the title bar, × minimises ---------- */
+(() => {
+  const fine = matchMedia("(pointer:fine) and (min-width:861px)").matches;
+  $$(".win .x").forEach(x => x.addEventListener("click", e => { const w = x.closest(".win"); const m = w.classList.toggle("min"); x.textContent = m ? "+" : "×"; x.setAttribute("aria-label", (m ? "Restore" : "Minimise") + (x.getAttribute("aria-label").replace(/^(Minimise|Restore)/,""))); }));
+  if (!fine) return;
+  let z = 10;
+  $$(".win[data-drag]").forEach(w => {
+    const handle = w.querySelector(".bar") || w; let sx, sy, ox = 0, oy = 0, drag = false;
+    handle.addEventListener("pointerdown", e => { if (e.target.closest("button,a,input")) return; drag = true; sx = e.clientX; sy = e.clientY; handle.setPointerCapture(e.pointerId); w.classList.add("lifted"); w.style.zIndex = ++z; });
+    handle.addEventListener("pointermove", e => { if (!drag) return; const dx = ox + e.clientX - sx, dy = oy + e.clientY - sy; w.style.translate = `${dx}px ${dy}px`; });
+    const end = e => { if (!drag) return; drag = false; ox += e.clientX - sx; oy += e.clientY - sy; w.classList.remove("lifted"); };
+    handle.addEventListener("pointerup", end); handle.addEventListener("pointercancel", end);
+  });
+})();
+
+/* ---------- word-by-word reveals ---------- */
+(() => {
+  $$(".big p").forEach(p => { [...p.childNodes].forEach(n => { if (n.nodeType === 3){ const f = document.createDocumentFragment();
+    n.textContent.split(/(\s+)/).forEach(t => { if (!t) return; if (/^\s+$/.test(t)) f.append(t); else { const s = document.createElement("span"); s.className = "w"; s.textContent = t; f.append(s); } }); n.replaceWith(f); }
+    else if (n.nodeType === 1 && !n.classList.contains("w")) n.classList.add("w"); }); });
+  $$(".big").forEach(b => [...b.querySelectorAll(".w")].forEach((w,i) => w.style.transitionDelay = (i*28) + "ms"));
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } }), {threshold:.12});
+  $$(".rv, .boxed").forEach(el => io.observe(el));
+})();
+
+$("#news").addEventListener("submit", e => { e.preventDefault(); const v = $("#email").value.trim();
+  $("#msg").textContent = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v) ? "Thanks — prototype only, nothing was sent." : "Please enter a valid email address."; });
+$("#year").textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
